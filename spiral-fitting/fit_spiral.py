@@ -5167,6 +5167,11 @@ class FitContext:
                     if track_loss_name == 'track_radius'
                     else self.config['loss_weight_track_dt']
                 )
+                # loss_track_warmup_steps: ramp the tracks in linearly so the dense losses set the winding
+                # spacing before the tracks lock the count.
+                warmup = int(self.config['loss_track_warmup_steps'])
+                if warmup > 0:
+                    weight = weight * min(1.0, iteration / warmup)
                 backward_family({track_loss_name: track_loss_value * weight})
                 # Release before the generator builds the next loss's graph,
                 # or both large transform graphs are resident at peak.
