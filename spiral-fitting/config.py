@@ -689,6 +689,7 @@ class Config:
         self.track_dt_loss_margin = 0.025
         self.dense_grad_mag_encode_scale = 1000.0
         self.dense_grad_mag_factor = 0.25
+        self.dense_spacing_trains_dr = False
         self.dense_spacing_integration_steps = 8
         self.dense_spacing_mode = "winding_model"
         self.winding_model_relative_pair_delta = [3, 15]

@@ -1040,8 +1040,11 @@ def iter_lasagna_losses(slice_to_spiral_transform, dr_per_winding, lasagna_volum
     z = torch.empty([num_points], device=device).uniform_(float(z_begin), float(z_end - 1))
     sin_theta, cos_theta = torch.sin(theta), torch.cos(theta)
     spiral_zyx = torch.stack([z, sin_theta * radius, cos_theta * radius], dim=-1)
-    radius_inner = radius - dr / 2
-    radius_outer = radius + dr / 2
+    # dense_spacing_trains_dr: let the one-winding step carry the global spacing's gradient, so the spacing loss
+    # can move dr_per_winding (the fit's winding count) instead of only stretching the flow field.
+    step_dr = dr_per_winding if (compute_spacing and cfg['dense_spacing_trains_dr']) else dr
+    radius_inner = radius - step_dr / 2
+    radius_outer = radius + step_dr / 2
     spiral_inner = torch.stack([z, sin_theta * radius_inner, cos_theta * radius_inner], dim=-1)
     spiral_outer = torch.stack([z, sin_theta * radius_outer, cos_theta * radius_outer], dim=-1)
 

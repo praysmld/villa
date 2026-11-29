@@ -5297,7 +5297,8 @@ class FitContext:
             # Only sync to CPU and log when we actually print, avoiding a per-iter
             # GPU->CPU sync that would otherwise stall CPU/GPU overlap.
             if self.dist.is_main_process:
-                print(f'step {iteration}: loss = {loss.item():.1f}, ' + ', '.join(f'{name} = {value.item():.1f}' for name, value in losses.items()))
+                print(f'step {iteration}: loss = {loss.item():.1f}, ' + ', '.join(f'{name} = {value.item():.1f}' for name, value in losses.items())
+                      + f', dr = {float(self.spiral_and_transform.get_dr_per_winding().detach()):.2f}')
                 n_sanitised = int(self.nonfinite_grad_steps.item())
                 if n_sanitised > 0:
                     per_param = sorted(
