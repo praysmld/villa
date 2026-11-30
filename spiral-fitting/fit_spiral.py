@@ -24,6 +24,7 @@ except ImportError:  # pragma: no cover - unavailable on Windows
 from collections.abc import Mapping
 import zarr
 import torch
+import flow_grad_smoothing
 import wandb
 import datetime
 import time
@@ -5058,7 +5059,20 @@ class FitContext:
                     if dense_loss_name == 'dense_normals'
                     else self.config['loss_weight_dense_spacing']
                 )
-                backward_family({dense_loss_name: dense_loss_value * weight})
+                sigma = float(self.config['dense_spacing_flow_grad_sigma_voxels'])
+                field_acc = getattr(self.spiral_and_transform.flow_field, '_field_grad_acc', None)
+                if dense_loss_name == 'dense_spacing' and sigma > 0 and field_acc is not None:
+                    # Let the spacing loss reshape the flow only broadly: blur its share of the fine-lattice gradient,
+                    # so it can change the winding count without bending sheets locally toward a noisy density.
+                    before = field_acc.clone()
+                    backward_family({dense_loss_name: dense_loss_value * weight})
+                    delta = field_acc - before
+                    flow_grad_smoothing.smooth_cartesian_(
+                        delta, sigma / float(self.config['model_flow_voxel_resolution']))
+                    field_acc.copy_(before.add_(delta))
+                    del before, delta
+                else:
+                    backward_family({dense_loss_name: dense_loss_value * weight})
                 # Release before the generator builds the next loss's graph,
                 # or both large transform graphs are resident at peak.
                 del dense_loss_value
