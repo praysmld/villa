@@ -1130,8 +1130,14 @@ def iter_lasagna_losses(slice_to_spiral_transform, dr_per_winding, lasagna_volum
             # orienting the fit is the normals loss's job).
             if not compute_normals:
                 raise ValueError('dense_spacing_project_on_normal needs the Lasagna normals (input_use_normals)')
-            step_dir = (scroll_displacement / scroll_segment_length[:, None]).detach()
-            integrated_windings = integrated_windings * (target_normal * step_dir).sum(dim=-1).abs()
+            if cfg['dense_spacing_normal_gradient']:
+                # Same value, density * |n . step|, but the gradient moves the step only along the sheet normal:
+                # through |step| it also slid the surface along the sheet (in z), where the tracks don't hold it.
+                integrated_windings = ((density * sample_valid.float()).sum(dim=-1) / num_steps
+                                       * (target_normal * scroll_displacement).sum(dim=-1).abs())
+            else:
+                step_dir = (scroll_displacement / scroll_segment_length[:, None]).detach()
+                integrated_windings = integrated_windings * (target_normal * step_dir).sum(dim=-1).abs()
             spacing_weight = spacing_weight * normal_weight
         if cfg['dense_spacing_global_only']:
             # Only the global spacing answers to this loss: keep the integral's value but route its gradient through
