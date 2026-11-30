@@ -1133,6 +1133,10 @@ def iter_lasagna_losses(slice_to_spiral_transform, dr_per_winding, lasagna_volum
             step_dir = (scroll_displacement / scroll_segment_length[:, None]).detach()
             integrated_windings = integrated_windings * (target_normal * step_dir).sum(dim=-1).abs()
             spacing_weight = spacing_weight * normal_weight
+        if cfg['dense_spacing_global_only']:
+            # Only the global spacing answers to this loss: keep the integral's value but route its gradient through
+            # dr alone (integral scales with the step), so the loss can't bend the surface toward a noisy density.
+            integrated_windings = integrated_windings.detach() * step_dr / dr
         spacing_residual = (integrated_windings - 1.).abs()
         spacing_loss = (spacing_residual * spacing_weight).sum() / spacing_weight.sum().clamp(min=1)
         record_loss_samples('dense_spacing', spiral_zyx, spacing_residual,

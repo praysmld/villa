@@ -691,6 +691,7 @@ class Config:
         self.dense_grad_mag_factor = 0.25
         self.dense_spacing_trains_dr = False
         self.dense_spacing_project_on_normal = False
+        self.dense_spacing_global_only = False
         self.loss_track_warmup_steps = 0
         self.dense_spacing_integration_steps = 8
         self.dense_spacing_mode = "winding_model"
