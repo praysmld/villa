@@ -39,7 +39,9 @@ Dec 2 rerun of the November default fit (November: 1.33 / 49 %); it is the one t
 ## Code the fits ran on
 
 The fits ran on the First Letters campaign's checkout of villa (5a4388f, Oct 3) with the PR's change behind config flags.
-The default fits used that checkout as is; the PR fits used it plus the experiment branch commit ea4be98. In the
+The default fits used that checkout as is; the PR fits used it plus the experiment branch commit
+[ea4be98](https://github.com/praysmld/villa/commit/ea4be98) (branch
+[`exp-spacing-trains-dr`](https://github.com/praysmld/villa/compare/5a4388f...exp-spacing-trains-dr), six commits on 5a4388f). In the
 `overrides.json` of a PR fit, `"dense_spacing_normal_gradient": true` is the experiment branch's name for what the PR
 calls `dense_spacing_project_on_normal` (the PR folds the two into one setting). `iter_lasagna_losses` on that checkout
 is byte-identical to main 17502fd apart from this change.
